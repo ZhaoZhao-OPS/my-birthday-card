@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生日快乐</title>
+<style>
+  :root{
+    --pink:#ff6b9d;
+    --purple:#a855f7;
+    --yellow:#ffd166;
+    --cream:#fff7f0;
+    --text:#4a2c3a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:linear-gradient(160deg,#ffe6f0 0%,#f3e8ff 50%,#fff7e6 100%);
+    color:var(--text);
+    overflow-x:hidden;
+  }
+
+  /* 打开贺卡的遮罩层 */
+  #cover{
+    position:fixed;inset:0;z-index:100;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#ffd6e7,#e9d5ff);
+    transition:opacity .8s ease, visibility .8s ease;
+    cursor:pointer;
+    text-align:center;
+    padding:24px;
+  }
+  #cover.hide{opacity:0;visibility:hidden;}
+  #cover .envelope{
+    width:min(78vw,320px);
+    height:min(52vw,210px);
+    background:linear-gradient(145deg,#ff8fb8,#ff5c8a);
+    border-radius:18px;
+    position:relative;
+    box-shadow:0 20px 50px rgba(255,92,138,.35);
+    animation:float 3s ease-in-out infinite;
+  }
+  #cover .envelope::before{
+    content:"";
+    position:absolute;left:0;right:0;top:0;
+    border-left:min(39vw,160px) solid transparent;
+    border-right:min(39vw,160px) solid transparent;
+    border-top:min(26vw,105px) solid #ff6b9d;
+    border-radius:18px 18px 0 0;
+  }
+  #cover .envelope::after{
+    content:"❤";
+    position:absolute;left:50%;top:50%;
+    transform:translate(-50%,-40%);
+    font-size:46px;color:#fff;
+    text-shadow:0 4px 12px rgba(0,0,0,.15);
+  }
+  #cover p{
+    margin-top:28px;
+    font-size:18px;
+    color:#8b3a62;
+    letter-spacing:2px;
+    animation:blink 2s ease-in-out infinite;
+  }
+
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  @keyframes blink{0%,100%{opacity:.55}50%{opacity:1}}
+
+  /* 页面主体 */
+  .page{
+    max-width:720px;
+    margin:0 auto;
+    padding:48px 20px 80px;
+    position:relative;
+    z-index:2;
+  }
+  .card{
+    background:rgba(255,255,255,.72);
+    backdrop-filter:blur(12px);
+    border-radius:28px;
+    padding:38px 26px 34px;
+    text-align:center;
+    box-shadow:0 24px 60px rgba(168,85,247,.16);
+    border:1px solid rgba(255,255,255,.9);
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";
+    position:absolute;inset:-40%;
+    background:radial-gradient(circle at 30% 20%,rgba(255,107,157,.16),transparent 40%),
+               radial-gradient(circle at 70% 80%,rgba(168,85,247,.14),transparent 45%);
+    pointer-events:none;
+  }
+  .title{
+    font-size:clamp(30px,7vw,46px);
+    font-weight:800;
+    color:var(--pink);
+    letter-spacing:2px;
+    text-shadow:0 3px 0 #fff,0 6px 16px rgba(255,107,157,.25);
+    position:relative;
+  }
+  .to{
+    margin-top:18px;
+    font-size:clamp(16px,4vw,20px);
+    color:#8b3a62;
+  }
+  .to strong{color:var(--purple);font-size:1.15em;}
+  .photo-wrap{
+    margin:24px auto 20px;
+    width:min(72vw,260px);
+    aspect-ratio:1/1;
+    border-radius:50%;
+    padding:7px;
+    background:linear-gradient(135deg,#ff8fb8,#a855f7,#ffd166);
+    box-shadow:0 12px 32px rgba(168,85,247,.25);
+  }
+  .photo-wrap img{
+    width:100%;height:100%;object-fit:cover;
+    border-radius:50%;
+    display:block;
+    background:#fff;
+  }
+  .message{
+    font-size:clamp(16px,4vw,18px);
+    line-height:1.9;
+    color:#5b3a4a;
+    margin:18px auto;
+    max-width:520px;
+    white-space:pre-line;
+  }
+  .from{
+    margin-top:22px;
+    text-align:right;
+    font-size:16px;
+    color:#8b3a62;
+    padding-right:6px;
+  }
+
+  /* 蛋糕 */
+  .cake{
+    width:150px;height:120px;margin:22px auto 6px;position:relative;
+  }
+  .cake .plate{
+    position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+    width:170px;height:18px;border-radius:50%;
+    background:linear-gradient(#e9d5ff,#c4b5fd);
+    box-shadow:0 8px 20px rgba(168,85,247,.2);
+  }
+  .cake .layer{
+    position:absolute;left:50%;transform:translateX(-50%);
+    border-radius:10px 10px 6px 6px;
+  }
+  .cake .layer1{bottom:14px;width:130px;height:44px;background:linear-gradient(#ffb3cc,#ff6b9d);}
+  .cake .layer2{bottom:54px;width:104px;height:36px;background:linear-gradient(#ffe0a3,#ffd166);}
+  .cake .cream{
+    position:absolute;bottom:52px;left:50%;transform:translateX(-50%);
+    width:108px;height:12px;background:#fff7f0;border-radius:8px;
+    box-shadow:0 2px 0 #ffe0a3;
+  }
+  .cake .candle{
+    position:absolute;bottom:88px;left:50%;transform:translateX(-50%);
+    width:8px;height:26px;border-radius:4px;
+    background:repeating-linear-gradient(45deg,#fff 0 4px,#ff6b9d 4px 8px);
+  }
+  .cake .flame{
+    position:absolute;bottom:113px;left:50%;transform:translateX(-50%);
+    width:12px;height:18px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+    background:radial-gradient(circle at 50% 70%,#fff7b0,#ffb703 55%,#ff6b00);
+    animation:flicker .35s ease-in-out infinite alternate;
+    box-shadow:0 0 18px #ffb703;
+  }
+  @keyframes flicker{from{transform:translateX(-50%) scale(.9) rotate(-3deg)}to{transform:translateX(-50%) scale(1.08) rotate(3deg)}}
+
+  /* 气球 */
+  .balloon{
+    position:fixed;bottom:-140px;width:46px;height:58px;border-radius:50% 50% 48% 48%;
+    opacity:.65;z-index:1;pointer-events:none;
+    animation:rise linear infinite;
+  }
+  .balloon::after{
+    content:"";position:absolute;left:50%;top:100%;
+    width:1px;height:60px;background:rgba(120,80,120,.25);
+  }
+  @keyframes rise{
+    0%{transform:translateY(0) translateX(0) rotate(0);opacity:0}
+    10%{opacity:.7}
+    90%{opacity:.5}
+    100%{transform:translateY(-120vh) translateX(30px) rotate(8deg);opacity:0}
+  }
+
+  /* 彩带 */
+  .confetti{
+    position:fixed;top:-20px;width:9px;height:16px;z-index:3;pointer-events:none;
+    animation:fall linear infinite;
+  }
+  @keyframes fall{
+    0%{transform:translateY(-10vh) rotate(0);opacity:1}
+    100%{transform:translateY(110vh) rotate(720deg);opacity:.2}
+  }
+
+  /* 音乐按钮 */
+  #musicBtn{
+    position:fixed;right:16px;bottom:18px;z-index:20;
+    border:none;border-radius:999px;
+    padding:10px 16px;font-size:14px;
+    background:rgba(255,255,255,.86);
+    color:#8b3a62;box-shadow:0 8px 24px rgba(168,85,247,.2);
+    backdrop-filter:blur(8px);cursor:pointer;
+  }
+  #musicBtn:active{transform:scale(.96);}
+  @media(max-width:420px){
+    .card{padding:30px 18px 28px;border-radius:22px;}
+    .page{padding-top:34px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- 打开遮罩 -->
+<div id="cover">
+  <div class="envelope"></div>
+  <p>点击打开你的生日惊喜</p >
+</div>
+
+<!-- 主体贺卡 -->
+<main class="page">
+  <section class="card">
+    <h1 class="title">生日快乐</h1>
+    <p class="to">亲爱的 <strong id="toName">小美</strong>：</p >
+
+    <div class="photo-wrap">
+      < img id="photo" src="photo.jpg" alt="照片" onerror="this.style.display='none'">
+    </div>
+
+    <div class="cake" aria-hidden="true">
+      <div class="plate"></div>
+      <div class="layer layer1"></div>
+      <div class="layer layer2"></div>
+      <div class="cream"></div>
+      <div class="candle"></div>
+      <div class="flame"></div>
+    </div>
+
+    <p class="message" id="message"></p >
+    <p class="from">—— <span id="fromName">你的朋友</span></p >
+  </section>
+</main>
+
+<button id="musicBtn" type="button">🎵 播放音乐</button>
+<audio id="bgm" src="music.mp3" loop preload="none"></audio>
+
+<script>
+  // ====== 在这里修改你的贺卡内容 ======
+  const CONFIG = {
+    to: "小美",
+    message: "愿你新的一岁，\n眼里有光，心里有爱，\n做喜欢的事，见想见的人。\n生日快乐，天天开心！",
+    from: "你的朋友"
+  };
+  // ===================================
+
+  document.getElementById("toName").textContent = CONFIG.to;
+  document.getElementById("fromName").textContent = CONFIG.from;
+  document.getElementById("message").textContent = CONFIG.message;
+
+  // 点击遮罩关闭
+  const cover = document.getElementById("cover");
+  cover.addEventListener("click", () => cover.classList.add("hide"));
+
+  // 背景音乐
+  const bgm = document.getElementById("bgm");
+  const btn = document.getElementById("musicBtn");
+  let playing = false;
+  btn.addEventListener("click", async () => {
+    if (!playing) {
+      try {
+        await bgm.play();
+        playing = true;
+        btn.textContent = "⏸ 暂停音乐";
+      } catch (e) {
+        alert("没有找到 music.mp3，或浏览器阻止了播放。\n请把音乐文件命名为 music.mp3 放在同一文件夹。");
+      }
+    } else {
+      bgm.pause();
+      playing = false;
+      btn.textContent = "🎵 播放音乐";
+    }
+  });
+
+  // 生成气球
+  const balloonColors = ["#ff8fb8","#a855f7","#ffd166","#7dd3fc","#fb7185"];
+  for (let i = 0; i < 8; i++) {
+    const b = document.createElement("div");
+    b.className = "balloon";
+    b.style.left = Math.random() * 92 + "vw";
+    b.style.background = `radial-gradient(circle at 35% 30%, #fff8, ${balloonColors[i % balloonColors.length]})`;
+    b.style.animationDuration = (7 + Math.random() * 6) + "s";
+    b.style.animationDelay = (-Math.random() * 10) + "s";
+    b.style.width = (30 + Math.random() * 22) + "px";
+    b.style.height = (40 + Math.random() * 26) + "px";
+    document.body.appendChild(b);
+  }
+
+  // 生成彩带
+  const confettiColors = ["#ff6b9d","#a855f7","#ffd166","#7dd3fc","#fb7185","#86efac"];
+  for (let i = 0; i < 26; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = confettiColors[i % confettiColors.length];
+    c.style.animationDuration = (4 + Math.random() * 5) + "s";
+    c.style.animationDelay = (-Math.random() * 8) + "s";
+    c.style.transform = `rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(c);
+  }
+</script>
+</body>
+</html>
