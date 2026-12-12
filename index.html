@@ -2,317 +2,457 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>生日快乐</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>专属星空生日贺卡</title>
 <style>
-  :root{
-    --pink:#ff6b9d;
-    --purple:#a855f7;
-    --yellow:#ffd166;
-    --cream:#fff7f0;
-    --text:#4a2c3a;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  body{
-    min-height:100vh;
-    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-    background:linear-gradient(160deg,#ffe6f0 0%,#f3e8ff 50%,#fff7e6 100%);
-    color:var(--text);
-    overflow-x:hidden;
+  :root {
+    --primary: #ffb3c6;
+    --secondary: #ffd166;
+    --glass-bg: rgba(255, 255, 255, 0.12);
+    --glass-border: rgba(255, 255, 255, 0.3);
   }
 
-  /* 打开贺卡的遮罩层 */
-  #cover{
-    position:fixed;inset:0;z-index:100;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    background:linear-gradient(160deg,#ffd6e7,#e9d5ff);
-    transition:opacity .8s ease, visibility .8s ease;
-    cursor:pointer;
-    text-align:center;
-    padding:24px;
-  }
-  #cover.hide{opacity:0;visibility:hidden;}
-  #cover .envelope{
-    width:min(78vw,320px);
-    height:min(52vw,210px);
-    background:linear-gradient(145deg,#ff8fb8,#ff5c8a);
-    border-radius:18px;
-    position:relative;
-    box-shadow:0 20px 50px rgba(255,92,138,.35);
-    animation:float 3s ease-in-out infinite;
-  }
-  #cover .envelope::before{
-    content:"";
-    position:absolute;left:0;right:0;top:0;
-    border-left:min(39vw,160px) solid transparent;
-    border-right:min(39vw,160px) solid transparent;
-    border-top:min(26vw,105px) solid #ff6b9d;
-    border-radius:18px 18px 0 0;
-  }
-  #cover .envelope::after{
-    content:"❤";
-    position:absolute;left:50%;top:50%;
-    transform:translate(-50%,-40%);
-    font-size:46px;color:#fff;
-    text-shadow:0 4px 12px rgba(0,0,0,.15);
-  }
-  #cover p{
-    margin-top:28px;
-    font-size:18px;
-    color:#8b3a62;
-    letter-spacing:2px;
-    animation:blink 2s ease-in-out infinite;
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #0a0a1a;
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
   }
 
-  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-  @keyframes blink{0%,100%{opacity:.55}50%{opacity:1}}
-
-  /* 页面主体 */
-  .page{
-    max-width:720px;
-    margin:0 auto;
-    padding:48px 20px 80px;
-    position:relative;
-    z-index:2;
+  /* 纯CSS动态梦幻极光背景 */
+  .aurora-bg {
+    position: absolute; inset: 0; z-index: 0; overflow: hidden;
+    background: linear-gradient(135deg, #0f172a, #1e1b4b, #2e1065);
   }
-  .card{
-    background:rgba(255,255,255,.72);
-    backdrop-filter:blur(12px);
-    border-radius:28px;
-    padding:38px 26px 34px;
-    text-align:center;
-    box-shadow:0 24px 60px rgba(168,85,247,.16);
-    border:1px solid rgba(255,255,255,.9);
-    position:relative;
-    overflow:hidden;
+  .aurora-blob {
+    position: absolute; filter: blur(60px); opacity: 0.6; border-radius: 50%;
+    animation: floatBlob 15s infinite alternate ease-in-out;
   }
-  .card::before{
-    content:"";
-    position:absolute;inset:-40%;
-    background:radial-gradient(circle at 30% 20%,rgba(255,107,157,.16),transparent 40%),
-               radial-gradient(circle at 70% 80%,rgba(168,85,247,.14),transparent 45%);
-    pointer-events:none;
-  }
-  .title{
-    font-size:clamp(30px,7vw,46px);
-    font-weight:800;
-    color:var(--pink);
-    letter-spacing:2px;
-    text-shadow:0 3px 0 #fff,0 6px 16px rgba(255,107,157,.25);
-    position:relative;
-  }
-  .to{
-    margin-top:18px;
-    font-size:clamp(16px,4vw,20px);
-    color:#8b3a62;
-  }
-  .to strong{color:var(--purple);font-size:1.15em;}
-  .photo-wrap{
-    margin:24px auto 20px;
-    width:min(72vw,260px);
-    aspect-ratio:1/1;
-    border-radius:50%;
-    padding:7px;
-    background:linear-gradient(135deg,#ff8fb8,#a855f7,#ffd166);
-    box-shadow:0 12px 32px rgba(168,85,247,.25);
-  }
-  .photo-wrap img{
-    width:100%;height:100%;object-fit:cover;
-    border-radius:50%;
-    display:block;
-    background:#fff;
-  }
-  .message{
-    font-size:clamp(16px,4vw,18px);
-    line-height:1.9;
-    color:#5b3a4a;
-    margin:18px auto;
-    max-width:520px;
-    white-space:pre-line;
-  }
-  .from{
-    margin-top:22px;
-    text-align:right;
-    font-size:16px;
-    color:#8b3a62;
-    padding-right:6px;
+  .blob1 { width: 350px; height: 350px; background: #ec4899; top: -10%; left: -20%; animation-delay: 0s; }
+  .blob2 { width: 400px; height: 400px; background: #8b5cf6; bottom: -10%; right: -20%; animation-delay: -5s; }
+  .blob3 { width: 250px; height: 250px; background: #3b82f6; top: 40%; left: 40%; animation-delay: -10s; }
+  @keyframes floatBlob {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(50px, 30px) scale(1.1); }
+    100% { transform: translate(-30px, -50px) scale(0.9); }
   }
 
-  /* 蛋糕 */
-  .cake{
-    width:150px;height:120px;margin:22px auto 6px;position:relative;
+  /* 玻璃拟态卡片 */
+  .card-container {
+    position: relative; z-index: 10;
+    width: 88%; max-width: 360px;
+    padding: 30px 25px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 28px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.6), inset 0 2px 0 rgba(255,255,255,0.4);
+    text-align: center;
+    display: none;
+    animation: fadeInUp 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .cake .plate{
-    position:absolute;bottom:0;left:50%;transform:translateX(-50%);
-    width:170px;height:18px;border-radius:50%;
-    background:linear-gradient(#e9d5ff,#c4b5fd);
-    box-shadow:0 8px 20px rgba(168,85,247,.2);
-  }
-  .cake .layer{
-    position:absolute;left:50%;transform:translateX(-50%);
-    border-radius:10px 10px 6px 6px;
-  }
-  .cake .layer1{bottom:14px;width:130px;height:44px;background:linear-gradient(#ffb3cc,#ff6b9d);}
-  .cake .layer2{bottom:54px;width:104px;height:36px;background:linear-gradient(#ffe0a3,#ffd166);}
-  .cake .cream{
-    position:absolute;bottom:52px;left:50%;transform:translateX(-50%);
-    width:108px;height:12px;background:#fff7f0;border-radius:8px;
-    box-shadow:0 2px 0 #ffe0a3;
-  }
-  .cake .candle{
-    position:absolute;bottom:88px;left:50%;transform:translateX(-50%);
-    width:8px;height:26px;border-radius:4px;
-    background:repeating-linear-gradient(45deg,#fff 0 4px,#ff6b9d 4px 8px);
-  }
-  .cake .flame{
-    position:absolute;bottom:113px;left:50%;transform:translateX(-50%);
-    width:12px;height:18px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
-    background:radial-gradient(circle at 50% 70%,#fff7b0,#ffb703 55%,#ff6b00);
-    animation:flicker .35s ease-in-out infinite alternate;
-    box-shadow:0 0 18px #ffb703;
-  }
-  @keyframes flicker{from{transform:translateX(-50%) scale(.9) rotate(-3deg)}to{transform:translateX(-50%) scale(1.08) rotate(3deg)}}
+  @keyframes fadeInUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-  /* 气球 */
-  .balloon{
-    position:fixed;bottom:-140px;width:46px;height:58px;border-radius:50% 50% 48% 48%;
-    opacity:.65;z-index:1;pointer-events:none;
-    animation:rise linear infinite;
+  .title {
+    font-size: 30px; font-weight: 700;
+    background: linear-gradient(to right, #fff, #ffb3c6, #fff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 10px rgba(255,179,198,0.4));
+    margin-bottom: 5px; letter-spacing: 1px;
   }
-  .balloon::after{
-    content:"";position:absolute;left:50%;top:100%;
-    width:1px;height:60px;background:rgba(120,80,120,.25);
+  .to-name { font-size: 14px; color: rgba(255,255,255,0.8); margin-bottom: 10px; }
+  .to-name strong { color: var(--primary); font-size: 18px; }
+
+  /* 照片样式 */
+  .photo-frame {
+    width: 90px; height: 90px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(135deg, #ffb3c6, #ffd166, #8b5cf6);
+    box-shadow: 0 0 20px rgba(255, 179, 198, 0.4);
+    display: none;
   }
-  @keyframes rise{
-    0%{transform:translateY(0) translateX(0) rotate(0);opacity:0}
-    10%{opacity:.7}
-    90%{opacity:.5}
-    100%{transform:translateY(-120vh) translateX(30px) rotate(8deg);opacity:0}
+  .photo-frame img {
+    width: 100%; height: 100%;
+    object-fit: cover; border-radius: 50%;
+    background: #1e1b4b; display: block;
   }
 
-  /* 彩带 */
-  .confetti{
-    position:fixed;top:-20px;width:9px;height:16px;z-index:3;pointer-events:none;
-    animation:fall linear infinite;
+  /* 时光纪念日 */
+  .anniversary {
+    font-size: 12px; color: rgba(255,255,255,0.7); margin: 10px 0 15px;
+    padding-bottom: 12px; border-bottom: 1px dashed rgba(255,255,255,0.15);
   }
-  @keyframes fall{
-    0%{transform:translateY(-10vh) rotate(0);opacity:1}
-    100%{transform:translateY(110vh) rotate(720deg);opacity:.2}
+  .anniversary span {
+    font-size: 28px; font-weight: bold; color: var(--secondary);
+    margin: 0 5px; text-shadow: 0 0 15px rgba(255, 209, 102, 0.6);
+    font-family: 'Courier New', Courier, monospace;
   }
 
-  /* 音乐按钮 */
-  #musicBtn{
-    position:fixed;right:16px;bottom:18px;z-index:20;
-    border:none;border-radius:999px;
-    padding:10px 16px;font-size:14px;
-    background:rgba(255,255,255,.86);
-    color:#8b3a62;box-shadow:0 8px 24px rgba(168,85,247,.2);
-    backdrop-filter:blur(8px);cursor:pointer;
+  /* 吹蜡烛与蛋糕 */
+  .cake-area { margin: 10px 0; cursor: pointer; user-select: none; position: relative; }
+  .flame {
+    width: 14px; height: 22px;
+    background: radial-gradient(circle at 50% 80%, #fff 10%, #ffd166 50%, #ff7b00);
+    border-radius: 50% 50% 20% 20%;
+    margin: 0 auto 5px;
+    animation: flicker 0.3s infinite alternate;
+    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 20px #ffd166, 0 0 40px #ff7b00;
   }
-  #musicBtn:active{transform:scale(.96);}
-  @media(max-width:420px){
-    .card{padding:30px 18px 28px;border-radius:22px;}
-    .page{padding-top:34px;}
+  .flame.out { opacity: 0; transform: scale(0) translateY(-30px); box-shadow: none; }
+  @keyframes flicker { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.1) rotate(3deg); } }
+  
+  .candle { width: 8px; height: 30px; background: linear-gradient(to right, #fff, #e2e8f0); margin: 0 auto; border-radius: 4px; position: relative; z-index: 2; }
+  .cake {
+    width: 130px; height: 50px; margin: -5px auto 0;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.9), rgba(255,179,198,0.8));
+    border-radius: 16px 16px 8px 8px;
+    box-shadow: inset 0 8px 0 rgba(255,255,255,0.6), 0 10px 20px rgba(0,0,0,0.3);
+    position: relative; z-index: 1;
   }
+  .cake::after {
+    content: ''; position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    width: 100px; height: 10px; border-bottom: 4px dotted #ff4d4d; opacity: 0.8;
+  }
+
+  .hint { font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 15px; transition: 0.3s; }
+  .hint.success { color: #4ade80; font-weight: bold; text-shadow: 0 0 10px rgba(74,222,128,0.5); }
+
+  /* 刮刮乐区域 */
+  .scratch-title { font-size: 12px; color: rgba(255,255,255,0.8); margin-bottom: 8px; }
+  .scratch-container {
+    position: relative; width: 100%; height: 90px; border-radius: 16px; overflow: hidden;
+    background: rgba(255,255,255,0.9); box-shadow: inset 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 15px;
+  }
+  .scratch-message {
+    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    font-size: 15px; font-weight: bold; color: #db2777; letter-spacing: 1px; padding: 0 10px; word-break: break-all;
+  }
+  .scratch-message small { font-size: 11px; color: #f472b6; margin-top: 5px; font-weight: normal; }
+  #scratchCanvas { position: absolute; inset: 0; cursor: crosshair; touch-action: none; }
+
+  /* 音乐播放按钮 */
+  .music-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff; padding: 8px 16px; border-radius: 20px;
+    font-size: 13px; cursor: pointer; transition: 0.3s;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto;
+  }
+  .music-btn.playing { background: var(--primary); color: #333; font-weight: bold; box-shadow: 0 0 15px var(--primary); }
+
+  /* 表单界面 */
+  #setup-panel {
+    position: relative; z-index: 20;
+    width: 88%; max-width: 340px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    padding: 25px 20px; border-radius: 24px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.3);
+  }
+  #setup-panel h2 { font-size: 18px; margin-bottom: 15px; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
+  .form-group { margin-bottom: 12px; text-align: left; }
+  .form-group label { display: block; font-size: 12px; color: rgba(255,255,255,0.7); margin-bottom: 5px; }
+  .form-group input { 
+    width: 100%; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); 
+    background: rgba(0,0,0,0.2); color: #fff; outline: none; font-size: 13px; transition: 0.3s;
+  }
+  .form-group input:focus { border-color: var(--primary); background: rgba(0,0,0,0.4); }
+  /* 上传文件的特殊样式 */
+  input[type="file"]::file-selector-button {
+    padding: 5px 10px; border-radius: 6px; border: none; background: var(--primary); color: #333; cursor: pointer; font-size: 12px; margin-right: 10px;
+  }
+  
+  .btn-submit { 
+    width: 100%; padding: 12px; background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); 
+    color: #333; border: none; border-radius: 12px; font-size: 15px; font-weight: bold; 
+    cursor: pointer; margin-top: 10px; box-shadow: 0 10px 20px rgba(255, 154, 158, 0.4); transition: 0.3s;
+  }
+  .btn-submit:active { transform: scale(0.96); }
 </style>
 </head>
 <body>
 
-<!-- 打开遮罩 -->
-<div id="cover">
-  <div class="envelope"></div>
-  <p>点击打开你的生日惊喜</p >
+<div class="aurora-bg">
+  <div class="aurora-blob blob1"></div>
+  <div class="aurora-blob blob2"></div>
+  <div class="aurora-blob blob3"></div>
 </div>
 
-<!-- 主体贺卡 -->
-<main class="page">
-  <section class="card">
-    <h1 class="title">生日快乐</h1>
-    <p class="to">亲爱的 <strong id="toName">小美</strong>：</p >
+<!-- 表单填写面板 -->
+<div id="setup-panel">
+  <h2>✨ 定制专属贺卡 ✨</h2>
+  <div class="form-group">
+    <label>TA的名字</label>
+    <input type="text" id="inputTo" placeholder="例如：小仙女" value="小仙女">
+  </div>
+  <div class="form-group">
+    <label>纪念日 (选填)</label>
+    <input type="date" id="inputDate" value="2023-01-01">
+  </div>
+  <div class="form-group">
+    <label>照片 (可选)</label>
+    <input type="file" id="inputPhoto" accept="image/*">
+  </div>
+  <div class="form-group">
+    <label>刮刮乐悄悄话</label>
+    <input type="text" id="inputMsg" placeholder="例如：很高兴遇见你" value="愿你永远被爱包围">
+  </div>
+  <button class="btn-submit" onclick="generateCard()">开启惊喜</button>
+</div>
 
-    <div class="photo-wrap">
-      < img id="photo" src="photo.jpg" alt="照片" onerror="this.style.display='none'">
+<!-- 贺卡主体 -->
+<div class="card-container" id="card">
+  <h1 class="title">Happy Birthday</h1>
+  <div class="to-name">致最特别的 <strong id="toName">你</strong></div>
+
+  <div class="photo-frame" id="photoFrame">
+    < img src="" id="displayPhoto" alt="照片">
+  </div>
+
+  <div class="anniversary">
+    属于我们的时光<br>
+    <span id="days">0</span> 天
+  </div>
+
+  <div class="cake-area" id="cakeArea">
+    <div class="flame" id="flame"></div>
+    <div class="candle"></div>
+    <div class="cake"></div>
+  </div>
+  <div class="hint" id="hintText">对着麦克风吹气，或点击蜡烛</div>
+
+  <div class="scratch-title">👇 刮开涂层，查收祝福</div>
+  <div class="scratch-container">
+    <div class="scratch-message" id="scratchMsg">
+      愿你永远被爱包围
+      <small>生日快乐 ❤</small>
     </div>
+    <canvas id="scratchCanvas"></canvas>
+  </div>
 
-    <div class="cake" aria-hidden="true">
-      <div class="plate"></div>
-      <div class="layer layer1"></div>
-      <div class="layer layer2"></div>
-      <div class="cream"></div>
-      <div class="candle"></div>
-      <div class="flame"></div>
-    </div>
-
-    <p class="message" id="message"></p >
-    <p class="from">—— <span id="fromName">你的朋友</span></p >
-  </section>
-</main>
-
-<button id="musicBtn" type="button">🎵 播放音乐</button>
-<audio id="bgm" src="music.mp3" loop preload="none"></audio>
+  <!-- 点歌按钮 -->
+  <button class="music-btn" id="musicBtn" onclick="playBirthdaySong()">🎵 点击播放生日歌</button>
+</div>
 
 <script>
-  // ====== 在这里修改你的贺卡内容 ======
-  const CONFIG = {
-    to: "小美",
-    message: "愿你新的一岁，\n眼里有光，心里有爱，\n做喜欢的事，见想见的人。\n生日快乐，天天开心！",
-    from: "你的朋友"
-  };
-  // ===================================
+  // ==========================================
+  // 数据与初始化逻辑
+  // ==========================================
+  const urlParams = new URLSearchParams(window.location.search);
+  let uploadedPhotoUrl = "";
 
-  document.getElementById("toName").textContent = CONFIG.to;
-  document.getElementById("fromName").textContent = CONFIG.from;
-  document.getElementById("message").textContent = CONFIG.message;
-
-  // 点击遮罩关闭
-  const cover = document.getElementById("cover");
-  cover.addEventListener("click", () => cover.classList.add("hide"));
-
-  // 背景音乐
-  const bgm = document.getElementById("bgm");
-  const btn = document.getElementById("musicBtn");
-  let playing = false;
-  btn.addEventListener("click", async () => {
-    if (!playing) {
-      try {
-        await bgm.play();
-        playing = true;
-        btn.textContent = "⏸ 暂停音乐";
-      } catch (e) {
-        alert("没有找到 music.mp3，或浏览器阻止了播放。\n请把音乐文件命名为 music.mp3 放在同一文件夹。");
-      }
-    } else {
-      bgm.pause();
-      playing = false;
-      btn.textContent = "🎵 播放音乐";
+  if (urlParams.has('to')) {
+    // 直接访问（带参数）
+    document.getElementById('setup-panel').style.display = 'none';
+    document.getElementById('card').style.display = 'block';
+    document.getElementById('toName').innerText = urlParams.get('to');
+    let dateStr = urlParams.get('date') || '2023-01-01';
+    document.getElementById('scratchMsg').innerHTML = `${urlParams.get('msg') || '愿你永远被爱包围'}<small>生日快乐 ❤</small>`;
+    
+    // 检查是否有在线照片链接
+    if(urlParams.get('photo')) {
+      showPhoto(urlParams.get('photo'));
     }
-  });
-
-  // 生成气球
-  const balloonColors = ["#ff8fb8","#a855f7","#ffd166","#7dd3fc","#fb7185"];
-  for (let i = 0; i < 8; i++) {
-    const b = document.createElement("div");
-    b.className = "balloon";
-    b.style.left = Math.random() * 92 + "vw";
-    b.style.background = `radial-gradient(circle at 35% 30%, #fff8, ${balloonColors[i % balloonColors.length]})`;
-    b.style.animationDuration = (7 + Math.random() * 6) + "s";
-    b.style.animationDelay = (-Math.random() * 10) + "s";
-    b.style.width = (30 + Math.random() * 22) + "px";
-    b.style.height = (40 + Math.random() * 26) + "px";
-    document.body.appendChild(b);
+    initCard(dateStr);
+  } else {
+    // 默认展示表单
+    document.getElementById('setup-panel').style.display = 'block';
+    document.getElementById('card').style.display = 'none';
+    document.getElementById('inputDate').value = new Date().toISOString().split('T')[0];
   }
 
-  // 生成彩带
-  const confettiColors = ["#ff6b9d","#a855f7","#ffd166","#7dd3fc","#fb7185","#86efac"];
-  for (let i = 0; i < 26; i++) {
-    const c = document.createElement("div");
-    c.className = "confetti";
-    c.style.left = Math.random() * 100 + "vw";
-    c.style.background = confettiColors[i % confettiColors.length];
-    c.style.animationDuration = (4 + Math.random() * 5) + "s";
-    c.style.animationDelay = (-Math.random() * 8) + "s";
-    c.style.transform = `rotate(${Math.random()*360}deg)`;
-    document.body.appendChild(c);
+  function showPhoto(src) {
+    if (!src) return;
+    document.getElementById('displayPhoto').src = src;
+    document.getElementById('photoFrame').style.display = 'block';
+  }
+
+  function generateCard() {
+    const to = document.getElementById('inputTo').value || '你';
+    const date = document.getElementById('inputDate').value;
+    const msg = document.getElementById('inputMsg').value || '很高兴遇见你';
+    const photoFile = document.getElementById('inputPhoto').files[0];
+
+    document.getElementById('setup-panel').style.display = 'none';
+    document.getElementById('card').style.display = 'block';
+    document.getElementById('toName').innerText = to;
+    document.getElementById('scratchMsg').innerHTML = `${msg}<small>生日快乐 ❤</small>`;
+
+    // 处理本地照片上传
+    if (photoFile) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        showPhoto(e.target.result);
+        initCard(date);
+      };
+      reader.readAsDataURL(photoFile);
+    } else {
+      initCard(date);
+    }
+  }
+
+  // ==========================================
+  // 贺卡核心功能
+  // ==========================================
+  function initCard(startDateStr) {
+    // 1. 纪念日计算
+    const startDate = new Date(startDateStr).getTime();
+    const now = new Date().getTime();
+    const diffDays = Math.max(0, Math.floor((now - startDate) / (1000 * 60 * 60 * 24)));
+    document.getElementById('days').innerText = diffDays;
+
+    // 2. 吹蜡烛 (麦克风 + 点击)
+    let isBlown = false;
+    const flame = document.getElementById('flame');
+    const hintText = document.getElementById('hintText');
+    const cakeArea = document.getElementById('cakeArea');
+
+    window.blowOutCandle = function() {
+      if (isBlown) return;
+      flame.classList.add('out');
+      hintText.innerText = "呼~ 愿望一定会实现的！";
+      hintText.classList.add('success');
+      isBlown = true;
+    }
+    cakeArea.addEventListener('click', blowOutCandle);
+
+    document.body.addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const analyser = audioContext.createAnalyser();
+        const microphone = audioContext.createMediaStreamSource(stream);
+        microphone.connect(analyser);
+        analyser.fftSize = 256;
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+        function checkVolume() {
+          if (isBlown) return;
+          analyser.getByteFrequencyData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+          if (sum / dataArray.length > 45) window.blowOutCandle();
+          else requestAnimationFrame(checkVolume);
+        }
+        checkVolume();
+      } catch (err) { }
+    }, { once: true });
+// 3. 刮刮乐 Canvas
+    const canvas = document.getElementById('scratchCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    setTimeout(() => {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+      let gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+      gradient.addColorStop(0, '#cbd5e1');
+      gradient.addColorStop(0.5, '#94a3b8');
+      gradient.addColorStop(1, '#cbd5e1');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('用手指刮开这里', canvas.width / 2, canvas.height / 2 + 5);
+    }, 100);
+
+    let isDrawing = false;
+    function startDrawing(e) { isDrawing = true; scratch(e); }
+    function stopDrawing() { isDrawing = false; }
+    function scratch(e) {
+      if (!isDrawing) return;
+      const rect = canvas.getBoundingClientRect();
+      let x, y;
+      if (e.touches && e.touches.length > 0) { x = e.touches[0].clientX - rect.left; y = e.touches[0].clientY - rect.top; } 
+      else { x = e.clientX - rect.left; y = e.clientY - rect.top; }
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI * 2); ctx.fill();
+    }
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', scratch);
+    window.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDrawing(e); }, { passive: false });
+    canvas.addEventListener('touchmove', (e) => { e.preventDefault(); scratch(e); }, { passive: false });
+    window.addEventListener('touchend', stopDrawing);
+  }
+
+  // ==========================================
+  // 纯代码合成《生日快乐》歌 (八音盒版)
+  // ==========================================
+  let isPlayingMusic = false;
+  function playBirthdaySong() {
+    if (isPlayingMusic) return;
+    isPlayingMusic = true;
+    
+    const btn = document.getElementById('musicBtn');
+    btn.classList.add('playing');
+    btn.innerText = "🎶 正在演奏中...";
+
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioContext();
+    
+    // 音符频率对应表
+    const freqs = {
+      G3: 196.00, A3: 220.00, B3: 246.94, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00,
+      A4: 440.00, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99
+    };
+
+    // 简谱旋律 (音符, 拍数)
+    const melody = [
+      ['G4', 0.75], ['G4', 0.25], ['A4', 1], ['G4', 1], ['C5', 1], ['B4', 2], // 祝你生日快乐
+      ['G4', 0.75], ['G4', 0.25], ['A4', 1], ['G4', 1], ['D5', 1], ['C5', 2], // 祝你生日快乐
+      ['G4', 0.75], ['G4', 0.25], ['G5', 1], ['E5', 1], ['C5', 1], ['B4', 1], ['A4', 2], // 祝你生日快乐
+      ['F5', 0.75], ['F5', 0.25], ['E5', 1], ['C5', 1], ['D5', 1], ['C5', 2]  // 祝你生日快乐
+    ];
+
+    const bpm = 100; // 节拍速度
+    const beatTime = 60 / bpm; // 一拍的时间（秒）
+    let startTime = ctx.currentTime + 0.1;
+
+    melody.forEach(note => {
+      const [pitch, beats] = note;
+      const duration = beats * beatTime;
+      
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      
+      // 使用正弦波模拟八音盒清脆的声音
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freqs[pitch], startTime);
+      
+      // 音量包络 (起音、衰减)
+      gain.gain.setValueAtTime(0, startTime);
+      gain.gain.linearRampToValueAtTime(0.5, startTime + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration - 0.05);
+      
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      
+      osc.start(startTime);
+      osc.stop(startTime + duration);
+      
+      startTime += duration;
+    });
+
+    // 播放完恢复按钮
+    setTimeout(() => {
+      isPlayingMusic = false;
+      btn.classList.remove('playing');
+      btn.innerText = "🎵 再听一次";
+    }, (startTime - ctx.currentTime) * 1000);
   }
 </script>
 </body>
